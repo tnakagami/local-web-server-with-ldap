@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# -----------------------------
+# Add patterns defined by user
+# -----------------------------
+# Keep directories via .gitkeep, ignore all certificates/keys inside
+django/ca_certs/*
+!django/ca_certs/.gitkeep
+
+nginx/server_certs/*
+!nginx/server_certs/.gitkeep
