@@ -33,11 +33,12 @@ But because of using docker environment, you can use the other architecture such
     | postgres (db) | `./env_files/postgres/.env` | [`README.md`](./env_files/postgres/README.md) |
     | django (web) | `./env_files/django/.env` | [`README.md`](./env_files/django/README.md) |
 
-1. Create `.env` file in the top directory of current project. The `.env` file consists of two environment variables.
+1. Create `.env` file in the top directory of current project. The `.env` file consists of three environment variables.
 
     | Environment variable | Example | Enables (option) |
     | :--- | :--- | :--- |
-    | `ASSET_SERVER_IP_ADDR` | 192.168.23.5 | 10.x.x.x, 172.17.x.x, 192.168.1.x, etc. |
     | `LOCAL_SERVER_TZ` | UTC | UTC, Asia/Tokyo, etc. |
+    | `ASSET_UPSTREAM_SCHEME` | `http` | `http` or `https` |
+    | `IRC_UPSTREAM_SCHEME` | `http` | `http` or `https` |
 
     Please see [`env.sample`](./env.sample) for details.

@@ -11,7 +11,7 @@ services:
     restart: always
     env_file:
       - ./env_files/nginx/.env
-    environemnt:
+    environment:
       ASSET_UPSTREAM_SCHEME: ${ASSET_UPSTREAM_SCHEME:-https}
       IRC_UPSTREAM_SCHEME: ${IRC_UPSTREAM_SCHEME:-https}
     volumes:
@@ -20,8 +20,11 @@ services:
       - ./nginx/server_certs:/etc/nginx/certs:ro
     logging: *json-logging
     ports:
-      - "80"
-      - "443"
+      - "80:80"
+      - "443:443"
+    depends_on:
+      django:
+        condition: service_started
     networks:
       - frontend-link
 

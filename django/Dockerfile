@@ -1,4 +1,4 @@
-From python:3.12-slim
+FROM python:3.12-slim
 ARG UID
 ARG GID
 ARG USERNAME=user
@@ -12,7 +12,7 @@ LABEL description="Build the environment of Django application"
 COPY ./pyproject.toml /opt/pyproject.toml
 
 RUN    set -eux \
-    && BUILD_DEPS="build-essential pkg-config libffi-dev libssl-dev libpq-dev libldap-dev libsasl2-dev curl" \
+    && BUILD_DEPS="build-essential pkg-config libffi-dev libssl-dev python3-dev libpq-dev libldap-dev libsasl2-dev curl" \
     && apt-get update \
     && apt-get upgrade \
     && apt-get install -y --no-install-recommends \

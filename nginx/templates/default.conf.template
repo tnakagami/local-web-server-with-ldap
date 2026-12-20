@@ -1,75 +1,80 @@
 upstream django_app {
-    server django:3001;
-    keepalive 16;
+  server django:3001;
+  keepalive 16;
 }
 
 upstream asset_internal {
-    server ${ASSET_INTERNAL_ADDR};
-    keepalive 16;
+  server ${ASSET_INTERNAL_ADDR};
+  keepalive 16;
 }
 
 upstream irc_internal {
-    server ${IRC_INTERNAL_ADDR};
-    keepalive 16;
+  server ${IRC_INTERNAL_ADDR};
+  keepalive 16;
 }
 
-# www に一本化（HTTP / HTTPS 両対応）
 server {
-    listen 80;
-    listen 443 ssl;
-    http2 on;
-    server_name ${WWW_SERVER_NAME};
+  listen 80;
+  listen 443 ssl;
+  http2 on;
+  server_name ${WWW_SERVER_NAME};
 
-    ssl_certificate         /etc/nginx/certs/server.crt;
-    ssl_certificate_key     /etc/nginx/certs/server.key;
-    ssl_trusted_certificate /etc/nginx/certs/ca.crt;
-    ssl_protocols           TLSv1.2 TLSv1.3;
-    ssl_session_timeout     1d;
-    ssl_session_cache       shared:SSL:10m;
+  ssl_certificate         /etc/nginx/certs/server.crt;
+  ssl_certificate_key     /etc/nginx/certs/server.key;
+  ssl_trusted_certificate /etc/nginx/certs/ca.crt;
+  ssl_protocols           TLSv1.2 TLSv1.3;
+  ssl_session_timeout     1d;
+  ssl_session_cache       shared:SSL:10m;
 
-    location /static/ {
-        alias /var/static/;
-    }
+  location /static/ {
+    alias /var/static/;
+  }
 
-    location = /asset {
-        return 301 $scheme://$http_host/asset/;
-    }
-    location ^~ /asset/ {
-        rewrite ^/asset/(.*)$ /$1 break;
-        proxy_pass ${ASSET_UPSTREAM_SCHEME}://asset_internal/;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_connect_timeout 5s;
-        proxy_read_timeout 15s;
-        proxy_ssl_trusted_certificate /etc/nginx/certs/ca.crt;
-        proxy_ssl_verify on;
-        proxy_ssl_verify_depth 2;
-        proxy_ssl_server_name on;
-    }
-
-    location = /irc {
-        return 301 $scheme://$http_host/irc/;
-    }
-    location ^~ /irc/ {
-        rewrite ^/irc/(.*)$ /$1 break;
-        proxy_pass ${IRC_UPSTREAM_SCHEME}://irc_internal/;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_connect_timeout 5s;
-        proxy_read_timeout 15s;
-        proxy_ssl_trusted_certificate /etc/nginx/certs/ca.crt;
-        proxy_ssl_verify on;
-        proxy_ssl_verify_depth 2;
-        proxy_ssl_server_name on;
-    }
-
-    location / {
-        include uwsgi_params;
-        uwsgi_pass django_app;
-        uwsgi_param HTTP_X_FORWARDED_PROTO $scheme;
-        uwsgi_param HTTP_X_FORWARDED_FOR $remote_addr;
-        uwsgi_param HTTPS $https if_not_empty;
-    }
+  location = /asset {
+    return 301 $scheme://$http_host/asset/;
+  }
+  location ^~ /asset/ {
+    rewrite ^/asset/(.*)$ /$1 break;
+    proxy_pass ${ASSET_UPSTREAM_SCHEME}://asset_internal/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 15s;
+    proxy_ssl_trusted_certificate /etc/nginx/certs/ca.crt;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 2;
+    proxy_ssl_server_name on;
+  }
+  location = /irc {
+    return 301 $scheme://$http_host/irc/;
+  }
+  location ^~ /irc/ {
+    rewrite ^/irc/(.*)$ /$1 break;
+    proxy_pass ${IRC_UPSTREAM_SCHEME}://irc_internal/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 15s;
+    proxy_ssl_trusted_certificate /etc/nginx/certs/ca.crt;
+    proxy_ssl_verify on;
+    proxy_ssl_verify_depth 2;
+    proxy_ssl_server_name on;
+  }
+  location / {
+    include uwsgi_params;
+    uwsgi_pass django_app;
+    client_body_buffer_size 64k;
+    client_max_body_size 10m;
+    uwsgi_request_buffering on;
+    uwsgi_send_timeout 30s;
+    uwsgi_read_timeout 35s;
+    uwsgi_buffering on;
+    uwsgi_buffer_size 32k;
+    uwsgi_buffers 8 32k;
+    uwsgi_param HTTP_X_FORWARDED_PROTO $scheme;
+    uwsgi_param HTTP_X_FORWARDED_FOR $remote_addr;
+    uwsgi_param HTTPS $https if_not_empty;
+  }
 }
