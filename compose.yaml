@@ -18,6 +18,7 @@ services:
       - static-volume:/var/static:ro
       - ./nginx/templates:/etc/nginx/templates:ro
       - ./nginx/server_certs:/etc/nginx/certs:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     logging: *json-logging
     ports:
       - "80:80"
