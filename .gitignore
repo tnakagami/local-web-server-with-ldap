@@ -228,6 +228,8 @@ __marimo__/
 # Keep empty certificate mount directories tracked
 django/ca_certs/*
 !django/ca_certs/.gitkeep
+django/backup_certs/*
+!django/backup_certs/.gitkeep
 
 nginx/server_certs/*
 !nginx/server_certs/.gitkeep

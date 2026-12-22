@@ -5,6 +5,11 @@ upstream irc_internal {
 
 server {
   listen 80;
+  server_name ${IRC_SERVER_NAME};
+  return 301 https://$host$request_uri;
+}
+
+server {
   listen 443 ssl;
   http2 on;
   server_name ${IRC_SERVER_NAME};
@@ -21,8 +26,8 @@ server {
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_connect_timeout 5s;
-    proxy_read_timeout 15s;
+    proxy_connect_timeout 45s;
+    proxy_read_timeout 90s;
     proxy_ssl_trusted_certificate /etc/nginx/certs/ca.crt;
     proxy_ssl_verify on;
     proxy_ssl_verify_depth 2;

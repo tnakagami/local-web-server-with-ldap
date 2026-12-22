@@ -67,6 +67,7 @@ while [ -n "$1" ]; do
 
     start )
       docker compose up -d
+      docker compose exec -u root django update-ca-certificates
 
       shift
       ;;
@@ -120,6 +121,39 @@ while [ -n "$1" ]; do
     logs )
       docker compose logs -t | tr -s "[:space:]" | sort -t "|" -k 1,+2d
 
+      shift
+      ;;
+
+    store-cert )
+      if [[ -n "$2" ]]; then
+        addc_server="$2"
+        host=${addc_server%%:*}
+        cert_dir=django/ca_certs
+        backup_dir=django/backup_certs
+        target_cert=${cert_dir}/ad-dc.crt
+
+        if [[ -e ${target_cert} ]]; then
+          mv ${target_cert} ${backup_dir}/backup.ad-dc.crt.$(date +%Y%m%d-%H%M%S).bak
+        fi
+        openssl s_client -showcerts -servername ${host} -connect ${addc_server} </dev/null 2>/dev/null | awk '
+          BEGIN {
+            idx = 0;
+          }
+          /BEGIN CERTIFICATE/ {
+            idx++;
+          }
+          idx==1 {
+            print $0;
+          }
+          /END CERTIFICATE/ {
+            if (idx==1) {
+              exit;
+            }
+          }
+        ' > ${target_cert}
+      fi
+
+      shift
       shift
       ;;
 
