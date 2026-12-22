@@ -38,7 +38,7 @@
           {% blocktrans %}Redirect to the top page after <span id="rest-count">15</span> seconds.{% endblocktrans  %}
         </p>
         <p>
-          <a href="{% url 'account:index' %}" class="btn btn-secondary custom-boxshadow">
+          <a href="{% url 'accounts:index' %}" class="btn btn-secondary custom-boxshadow">
             {% trans "Back to top page" %}
           </a>
         </p>
@@ -63,7 +63,7 @@
             element.textContent = count - 1;
             // Check counter
             if (count <= 1) {
-              window.location.href = "{% url 'account:index' %}";
+              window.location.href = "{% url 'accounts:index' %}";
               clearInterval(timerId);
             }
           }, 1000);

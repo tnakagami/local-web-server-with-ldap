@@ -38,7 +38,7 @@ server {
   }
 
   location / {
-    proxy_pass ${ASSET_UPSTREAM_SCHEME}://asset_internal;
+    proxy_pass http://asset_internal;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
