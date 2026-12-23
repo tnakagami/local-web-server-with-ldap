@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy
 from django.urls import reverse_lazy
 from utils.views import DjangoBreadcrumbsMixin
 from . import models, forms
+from config.env import get_env
 
 class Index(DjangoBreadcrumbsMixin, TemplateView):
   template_name = 'accounts/index.html'
@@ -11,6 +12,13 @@ class Index(DjangoBreadcrumbsMixin, TemplateView):
     url_name='accounts:index',
     title=gettext_lazy('Home'),
   )
+
+  def get_context_data(self, **kwargs):
+    context = super().get_context_data(**kwargs)
+    context['asset_link'] = get_env('ASSET_SERVER_NAME')
+    context['irc_link'] = get_env('IRC_SERVER_NAME')
+
+    return context
 
 class LoginPage(DjangoBreadcrumbsMixin, LoginView):
   template_name = 'accounts/login.html'

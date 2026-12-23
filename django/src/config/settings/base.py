@@ -169,6 +169,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # ============================================
 # === Custom settings defined by developer ===
 # ============================================
+# Define Wake-on-LAN parameters
+WOL_RELAY_HOST = get_env("DJANGO_WOL_RELAY_HOST", allow_empty=False)
+WOL_RELAY_PORT = get_env("DJANGO_WOL_RELAY_PORT", 9999, dtype=int, allow_empty=False)
+
 # Define DJANGO_AUTH_LDAP parameters
 AUTH_LDAP_SERVER_URI = get_env("DJANGO_AUTH_LDAP_SERVER_URI", "", allow_empty=False)
 AUTH_LDAP_BIND_DN = get_env("DJANGO_AUTH_LDAP_BIND_DN", "", allow_empty=False)

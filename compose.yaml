@@ -43,10 +43,13 @@ services:
     container_name: django.web
     restart: always
     env_file:
+      - ./env_files/nginx/.env
       - ./env_files/django/.env
       - ./env_files/postgres/.env
     environment:
       DJANGO_TIME_ZONE: ${LOCAL_SERVER_TZ:-Asia/Tokyo}
+      DJANGO_WOL_RELAY_HOST: "172.30.0.1"
+      DJANGO_WOL_RELAY_PORT: "9990"
     volumes:
       - static-volume:/var/static
       - ./django/ca_certs:/usr/local/share/ca-certificates:ro
@@ -63,6 +66,21 @@ services:
     networks:
       - frontend-link
       - backend-link
+
+  wol:
+    image: python:3.12-slim
+    network_mode: host
+    restart: always
+    logging: *json-logging
+    environment:
+      LISTEN_HOST: "172.30.0.1"
+      LISTEN_PORT: "9990"
+    volumes:
+      - ./wol-relay/wol_udp_relay.py:/app/wol_relay.py:ro
+    command: ["python3", "-u", "/app/wol_relay.py"]
+    depends_on:
+      postgres:
+        condition: service_started
 
   postgres:
     build:
@@ -96,20 +114,13 @@ services:
 networks:
   frontend-link:
     name: local-frontend
-    driver: bridge
-    ipam:
-      driver: default
-      config:
-        - subnet: 172.30.10.0/24
-          gateway: 172.30.10.1
   backend-link:
     name: local-backend
     driver: bridge
     ipam:
-      driver: default
       config:
-        - subnet: 172.30.20.0/24
-          gateway: 172.30.20.1
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
 
 volumes:
   static-volume:
