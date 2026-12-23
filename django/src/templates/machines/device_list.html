@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% trans "Device list" as page_title %}
+  {% include "breadcrumbs.html" with title=page_title %}
+
+  <div class="row row-cols-1 g-2 mb-3">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="col">
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+    <div class="col">
+      <a href="{% url 'machines:setup_guide' %}" class="btn btn-outline-primary w-100 custom-boxshadow">
+        <i class="fa-solid fa-book me-1"></i>{% trans "Setup Guide" %}
+      </a>
+    </div>
+    {% if user.is_authenticated %}
+    <div class="col">
+      <a href="{% url 'machines:device_create' %}" class="btn btn-success w-100 custom-boxshadow">
+        <i class="fa-solid fa-plus me-1"></i>{% trans "Add Device" %}
+      </a>
+    </div>
+    {% endif %}
+
+    <div class="col">
+      <div class="row row-cols-1 g-2 mb-4">
+      {% for device in devices %}
+        <div class="col">
+          <div class="card shadow-sm">
+            {# Always-visible bar: hostname and collapse toggle button #}
+            <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+              <button
+                type="button"
+                class="btn btn-link text-decoration-none text-body fw-semibold p-0 text-start w-100 d-flex align-items-center gap-2 custom-collapse-toggle-btn"
+                data-bs-toggle="collapse"
+                data-bs-target="#deviceCollapse-{{ device.pk }}"
+                aria-expanded="false"
+                aria-controls="deviceCollapse-{{ device.pk }}"
+              >
+                <i class="fa-solid fa-chevron-down text-muted custom-toggle-icon"></i>
+                <span>{{ device.name }}</span>
+              </button>
+            </div>
+
+            {# Collapsible content area #}
+            <div class="collapse border-top" id="deviceCollapse-{{ device.pk }}">
+              {# Header: Full-width Wake and Edit buttons using row-cols #}
+              {% if user.is_authenticated %}
+                <div class="card-header bg-body-tertiary py-2 px-3">
+                  <div class="row row-cols-1 row-cols-md-2 g-2">
+                    <div class="col">
+                      {% if device.is_wol_enable %}
+                        <form method="post" action="{% url 'machines:device_wake' device.pk %}" class="m-0">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-primary btn-sm w-100 custom-boxshadow">
+                            <i class="fa-solid fa-power-off me-1"></i>{% trans "Wake" %}
+                          </button>
+                        </form>
+                      {% else %}
+                        <button type="button" class="btn btn-secondary btn-sm w-100" disabled>
+                          <i class="fa-solid fa-power-off me-1"></i>{% trans "Wake" %}
+                        </button>
+                      {% endif %}
+                    </div>
+
+                    <div class="col">
+                      <a href="{% url 'machines:device_update' device.pk %}" class="btn btn-outline-secondary btn-sm w-100 custom-boxshadow">
+                        <i class="fa-solid fa-pen-to-square me-1"></i>{% trans "Edit" %}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+
+              {# Body: Line 1 MAC address / Line 2 IP address / Description below #}
+              <div class="card-body py-3 px-3">
+                <div class="mb-1">
+                  <span class="text-muted small me-2">{% trans "MAC address" %}:</span>
+                  <code class="fs-6">{{ device.mac_address }}</code>
+                </div>
+                <div class="mb-2">
+                  <span class="text-muted small me-2">{% trans "IP address" %}:</span>
+                  <span class="font-monospace">{{ device.ip_address|default:"-" }}</span>
+                </div>
+
+                {% if device.description %}
+                  <hr class="my-2">
+                  <div class="text-muted small">
+                    {{ device.description|linebreaksbr }}
+                  </div>
+                {% endif %}
+              </div>
+
+              {# Footer: Last woken timestamp and full-width Delete button #}
+              {% if user.is_authenticated %}
+                <div class="card-footer bg-transparent py-2 px-3">
+                  <div class="text-muted small mb-2">
+                    <i class="fa-regular fa-clock me-1"></i>{% trans "Last Woken At" %}:
+                    {{ device.last_woken_at|date:"Y-m-d H:i:s"|default:"-" }}
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm w-100 custom-boxshadow"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteDeviceModal"
+                    data-delete-url="{% url 'machines:device_delete' device.pk %}"
+                    data-device-name="{{ device.name }}"
+                    data-device-mac="{{ device.mac_address }}"
+                  >
+                    <i class="fa-solid fa-trash-can me-1"></i>{% trans "Delete" %}
+                  </button>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col">
+          <div class="card shadow-sm">
+            <div class="card-body text-center text-muted py-4">
+              {% trans "No devices registered." %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {# Delete confirmation modal #}
+  {% if user.is_authenticated %}
+    <div class="modal fade" id="deleteDeviceModal" tabindex="-1" aria-labelledby="deleteDeviceModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <form method="post" id="deleteDeviceForm" action="">
+            {% csrf_token %}
+            <div class="modal-header bg-danger text-white">
+              <h5 class="modal-title" id="deleteDeviceModalLabel">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>{% trans "Delete Device" %}
+              </h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p class="mb-0">
+                {% trans "Are you sure you want to delete" %}
+                <strong id="deleteDeviceName"></strong> (<code id="deleteDeviceMac"></code>)?
+              </p>
+            </div>
+            <div class="modal-footer">
+              <div class="row row-cols-2 g-2 w-100 m-0">
+                <div class="col">
+                  <button type="button" class="btn btn-outline-secondary w-100 custom-boxshadow" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+                </div>
+                <div class="col">
+                  <button type="submit" class="btn btn-danger w-100 custom-boxshadow">
+                    <i class="fa-solid fa-trash-can me-1"></i>{% trans "Confirm Delete" %}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block bodyjs %}
+  {% if user.is_authenticated %}
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const deleteModal = document.getElementById("deleteDeviceModal");
+        if (!deleteModal) return;
+
+        deleteModal.addEventListener("show.bs.modal", (event) => {
+          const triggerButton = event.relatedTarget;
+          if (!triggerButton) return;
+
+          const deleteUrl = triggerButton.getAttribute("data-delete-url");
+          const deviceName = triggerButton.getAttribute("data-device-name");
+          const deviceMac = triggerButton.getAttribute("data-device-mac");
+
+          deleteModal.querySelector("#deleteDeviceForm").setAttribute("action", deleteUrl);
+          deleteModal.querySelector("#deleteDeviceName").textContent = deviceName;
+          deleteModal.querySelector("#deleteDeviceMac").textContent = deviceMac;
+        });
+      });
+    </script>
+  {% endif %}
+{% endblock %}

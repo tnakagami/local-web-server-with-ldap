@@ -225,9 +225,20 @@ __marimo__/
 # -----------------------------
 # Add patterns defined by user
 # -----------------------------
-# Keep directories via .gitkeep, ignore all certificates/keys inside
+# Keep empty certificate mount directories tracked
 django/ca_certs/*
 !django/ca_certs/.gitkeep
+django/backup_certs/*
+!django/backup_certs/.gitkeep
 
 nginx/server_certs/*
 !nginx/server_certs/.gitkeep
+
+# Explicit safety net for private keys, backups, and temp artifacts
+*.key
+*.pem
+*.csr
+*.srl
+*.bak
+tmp_files/
+**/tmp_files/

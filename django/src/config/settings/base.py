@@ -46,9 +46,6 @@ CSRF_TRUSTED_ORIGINS = get_env(
 )
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -60,6 +57,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     'django.forms',
+    # Apps
+    'accounts',
+    'machines',
 ]
 
 MIDDLEWARE = [
@@ -150,6 +150,15 @@ USE_I18N = True
 
 USE_TZ = True
 
+LOCALE_PATHS = (
+    str(BASE_DIR / "accounts" / "locale"),
+    str(BASE_DIR / "config" / "locale"),
+    str(BASE_DIR / "machines" / "locale"),
+    str(BASE_DIR / "templates" / "locale"),
+    str(BASE_DIR / "utils" / "locale"),
+    str(BASE_DIR / "utils" / "templates" / "locale"),
+)
+
 DATETIME_INPUT_FORMATS += ['%Y/%m/%d']
 DATE_INPUT_FORMATS += [
     '%Y/%m/%d',
@@ -170,6 +179,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # ============================================
 # === Custom settings defined by developer ===
 # ============================================
+AUTH_USER_MODEL = 'accounts.User'
+AUTHENTICATION_BACKENDS = [
+    "django_auth_ldap.backend.LDAPBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'accounts:index'
+LOGOUT_URL = 'accounts:logout'
+LOGOUT_REDIRECT_URL = 'accounts:index'
+
+# Define Wake-on-LAN parameters
+WOL_RELAY_HOST = get_env("DJANGO_WOL_RELAY_HOST", allow_empty=False)
+WOL_RELAY_PORT = get_env("DJANGO_WOL_RELAY_PORT", 9999, dtype=int, allow_empty=False)
+
 # Define DJANGO_AUTH_LDAP parameters
 AUTH_LDAP_SERVER_URI = get_env("DJANGO_AUTH_LDAP_SERVER_URI", "", allow_empty=False)
 AUTH_LDAP_BIND_DN = get_env("DJANGO_AUTH_LDAP_BIND_DN", "", allow_empty=False)

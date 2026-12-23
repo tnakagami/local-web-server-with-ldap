@@ -1,0 +1,13 @@
+{
+  "domains": [
+    "www.example.local.lan"
+  ],
+  "sign_script": "/path/to/internal-ca/sign-server.sh",
+  "cert_dir": "/path/to/repo/nginx/server_certs",
+  "ca_cert": "/path/to/repo/nginx/server_certs/ca.crt",
+  "backup_dir": "/path/to/cert-backups",
+  "compose_file": "/path/to/repo/compose.yaml",
+  "nginx_service": "nginx.gateway",
+  "days": 365,
+  "threshold_days": 30
+}

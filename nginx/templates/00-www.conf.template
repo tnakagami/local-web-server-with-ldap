@@ -1,0 +1,43 @@
+upstream django_app {
+  server django:3001;
+  keepalive 16;
+}
+
+server {
+  listen 80;
+  server_name ${WWW_SERVER_NAME};
+  return 301 https://$host$request_uri;
+}
+
+server {
+  listen 443 ssl;
+  http2 on;
+  server_name ${WWW_SERVER_NAME};
+
+  ssl_certificate         /etc/nginx/certs/server.crt;
+  ssl_certificate_key     /etc/nginx/certs/server.key;
+  ssl_trusted_certificate /etc/nginx/certs/ca.crt;
+  ssl_protocols           TLSv1.2 TLSv1.3;
+  ssl_session_timeout     1d;
+  ssl_session_cache       shared:SSL:10m;
+
+  location /static/ {
+    alias /var/static/;
+  }
+
+  location / {
+    include uwsgi_params;
+    uwsgi_pass django_app;
+    client_body_buffer_size 64k;
+    client_max_body_size 10m;
+    uwsgi_request_buffering on;
+    uwsgi_send_timeout 30s;
+    uwsgi_read_timeout 35s;
+    uwsgi_buffering on;
+    uwsgi_buffer_size 32k;
+    uwsgi_buffers 8 32k;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}
