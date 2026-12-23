@@ -1,35 +1,63 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% load i18n %}
 
 {% block content %}
-{% include 'breadcrumbs.html' with title=_("Index") %}
-<div class="row justify-content-center">
-  <div class="col">
-    <div class="row row-cols-1 row-cols-md-2 g-2">
-      <div class="col">
-        <a href="#" class="link-underline link-underline-opacity-0">
-          <div class="card h-100 custom-boxshadow">
-            <div class="card-body">
-              <p class="card-title h3">{% trans "Local machines" %}</p>
-              <p class="card-text">{% trans "Show local machines in my house." %}</p>
-            </div>
-          </div>
-        </a>
-      </div>
-      <div class="col">
-        <a href="{{ request.scheme }}://{{ asset_link }}" class="link-underline link-underline-opacity-0">
-          <div class="card h-100 custom-boxshadow">
-            <div class="card-body">
-              <p class="card-title h3">{% trans "Asset Management" %}</p>
-              <p class="card-text">{% trans "Go to asset management page." %}</p>
-            </div>
-          </div>
-        </a>
+  {% trans "Home" as page_title %}
+  {% include "breadcrumbs.html" with title=page_title %}
+
+  <div class="row row-cols-1 g-3 mb-4">
+    {# Wake-on-LAN (Machines) link card #}
+    <div class="col">
+      <div class="card h-100 shadow-sm custom-boxshadow">
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">
+            <i class="fa-solid fa-power-off text-primary me-2"></i>{% trans "Wake-on-LAN" %}
+          </h5>
+          <p class="card-text text-muted small flex-grow-1">
+            {% trans "Manage registered machines and send Wake-on-LAN magic packets." %}
+          </p>
+          <a href="{% url 'machines:device_list' %}" class="btn btn-primary w-100 mt-2">
+            <i class="fa-solid fa-server me-1"></i>{% trans "Open Device List" %}
+          </a>
+        </div>
       </div>
     </div>
-  </div>
-</div>
-{% endblock %}
 
-{% block bodyjs %}
+    {# Existing external links (Asset / Infrared Controller) #}
+    {% if asset_link %}
+      <div class="col">
+        <div class="card h-100 shadow-sm custom-boxshadow">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">
+              <i class="fa-solid fa-boxes-stacked text-success me-2"></i>{% trans "Asset Management" %}
+            </h5>
+            <p class="card-text text-muted small flex-grow-1">
+              {% trans "Access the asset management system." %}
+            </p>
+            <a href="{{ request.scheme }}://{{ asset_link }}" class="btn btn-outline-success w-100 mt-2" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>{% trans "Open Asset Server" %}
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if irc_link %}
+      <div class="col">
+        <div class="card h-100 shadow-sm custom-boxshadow">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">
+              <i class="fa-solid fa-tower-broadcast text-warning me-2"></i>{% trans "Infrared Controller" %}
+            </h5>
+            <p class="card-text text-muted small flex-grow-1">
+              {% trans "Control appliances via the infrared remote controller." %}
+            </p>
+            <a href="#" class="btn btn-outline-warning w-100 mt-2" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>{% trans "Open Infrared Controller" %}
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
 {% endblock %}

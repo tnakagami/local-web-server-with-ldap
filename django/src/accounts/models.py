@@ -7,109 +7,109 @@ from django.utils.translation import gettext_lazy
 
 
 class CustomUserManager(UserManager):
-    use_in_migrations = True
+  use_in_migrations = True
 
-    def _create_user(self, username, email, password, **extra_fields):
-        if not username:
-            raise ValueError("The given username must be set")
+  def _create_user(self, username, email, password, **extra_fields):
+    if not username:
+      raise ValueError("The given username must be set")
 
-        username = self.model.normalize_username(username)
-        normalized_email = self.normalize_email(email) if email else ""
+    username = self.model.normalize_username(username)
+    normalized_email = self.normalize_email(email) if email else ""
 
-        user = self.model(
-            username=username,
-            email=normalized_email,
-            **extra_fields,
-        )
-        user.set_password(password)
-        user.save(using=self._db)
-        return user
+    user = self.model(
+      username=username,
+      email=normalized_email,
+      **extra_fields,
+    )
+    user.set_password(password)
+    user.save(using=self._db)
+    return user
 
-    def create_user(self, username, email="", password=None, **extra_fields):
-        extra_fields.setdefault("is_staff", False)
-        extra_fields.setdefault("is_superuser", False)
-        return self._create_user(username, email, password, **extra_fields)
+  def create_user(self, username, email="", password=None, **extra_fields):
+    extra_fields.setdefault("is_staff", False)
+    extra_fields.setdefault("is_superuser", False)
+    return self._create_user(username, email, password, **extra_fields)
 
-    def create_superuser(self, username, email="", password=None, **extra_fields):
-        extra_fields.setdefault("is_staff", True)
-        extra_fields.setdefault("is_superuser", True)
+  def create_superuser(self, username, email="", password=None, **extra_fields):
+    extra_fields.setdefault("is_staff", True)
+    extra_fields.setdefault("is_superuser", True)
 
-        if extra_fields.get("is_staff") is not True:
-            raise ValueError("Superuser must have is_staff=True.")
-        if extra_fields.get("is_superuser") is not True:
-            raise ValueError("Superuser must have is_superuser=True.")
+    if extra_fields.get("is_staff") is not True:
+      raise ValueError("Superuser must have is_staff=True.")
+    if extra_fields.get("is_superuser") is not True:
+      raise ValueError("Superuser must have is_superuser=True.")
 
-        return self._create_user(username, email, password, **extra_fields)
+    return self._create_user(username, email, password, **extra_fields)
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    username_validator = UnicodeUsernameValidator()
+  username_validator = UnicodeUsernameValidator()
 
-    object_guid = models.UUIDField(
-        gettext_lazy("object GUID"),
-        unique=True,
-        null=True,
-        blank=True,
-    )
-    username = models.CharField(
-        gettext_lazy("username"),
-        max_length=128,
-        unique=True,
-        help_text=gettext_lazy(
-            "Required. 128 characters allowing only Unicode characters, in addition to @, ., +, -, and _."
-        ),
-        validators=[username_validator],
-        error_messages={
-            "unique": gettext_lazy("A user with that username already exists."),
-        },
-    )
-    screen_name = models.CharField(
-        gettext_lazy("screen name"),
-        max_length=128,
-        blank=True,
-        help_text=gettext_lazy("Option. 128 characters or fewer."),
-    )
-    email = models.EmailField(
-        gettext_lazy("email address"),
-        blank=True,
-        default="",
-    )
-    is_staff = models.BooleanField(
-        gettext_lazy("staff status"),
-        default=False,
-        help_text=gettext_lazy("Designates whether the user can log into this admin site."),
-    )
-    is_active = models.BooleanField(
-        gettext_lazy("active"),
-        default=True,
-        help_text=gettext_lazy(
-            "Designates whether this user should be treated as active. Unselect this instead of deleting accounts."
-        ),
-    )
-    date_joined = models.DateTimeField(
-        gettext_lazy("date joined"),
-        default=timezone.now,
-    )
+  object_guid = models.UUIDField(
+    gettext_lazy("object GUID"),
+    unique=True,
+    null=True,
+    blank=True,
+  )
+  username = models.CharField(
+    gettext_lazy("username"),
+    max_length=128,
+    unique=True,
+    help_text=gettext_lazy(
+      "Required. 128 characters allowing only Unicode characters, in addition to @, ., +, -, and _."
+    ),
+    validators=[username_validator],
+    error_messages={
+      "unique": gettext_lazy("A user with that username already exists."),
+    },
+  )
+  screen_name = models.CharField(
+    gettext_lazy("screen name"),
+    max_length=128,
+    blank=True,
+    help_text=gettext_lazy("Option. 128 characters or fewer."),
+  )
+  email = models.EmailField(
+    gettext_lazy("email address"),
+    blank=True,
+    default="",
+  )
+  is_staff = models.BooleanField(
+    gettext_lazy("staff status"),
+    default=False,
+    help_text=gettext_lazy("Designates whether the user can log into this admin site."),
+  )
+  is_active = models.BooleanField(
+    gettext_lazy("active"),
+    default=True,
+    help_text=gettext_lazy(
+      "Designates whether this user should be treated as active. Unselect this instead of deleting accounts."
+    ),
+  )
+  date_joined = models.DateTimeField(
+    gettext_lazy("date joined"),
+    default=timezone.now,
+  )
 
-    objects = CustomUserManager()
+  objects = CustomUserManager()
 
-    EMAIL_FIELD = "email"
-    USERNAME_FIELD = "username"
-    REQUIRED_FIELDS = []
+  EMAIL_FIELD = "email"
+  USERNAME_FIELD = "username"
+  REQUIRED_FIELDS = []
 
-    class Meta:
-        verbose_name = gettext_lazy("user")
-        verbose_name_plural = gettext_lazy("users")
+  class Meta:
+    verbose_name = gettext_lazy("user")
+    verbose_name_plural = gettext_lazy("users")
 
-    def __str__(self):
-        return self.screen_name or self.username
+  def __str__(self):
+    return self.screen_name or self.username
 
-    def get_full_name(self):
-        return str(self)
+  def get_full_name(self):
+    return str(self)
 
-    def get_short_name(self):
-        max_len = 32
-        full_name = self.get_full_name()
-        if len(full_name) > max_len:
-            return f"{full_name[:max_len]}..."
-        return full_name
+  def get_short_name(self):
+    max_len = 32
+    full_name = self.get_full_name()
+    if len(full_name) > max_len:
+      return f"{full_name[:max_len]}..."
+    return full_name

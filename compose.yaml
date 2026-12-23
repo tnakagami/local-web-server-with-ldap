@@ -47,6 +47,8 @@ services:
       - ./env_files/django/.env
       - ./env_files/postgres/.env
     environment:
+      DJANGO_DATABASE_HOST: "postgres"
+      DJANGO_DATABASE_PORT: "5432"
       DJANGO_TIME_ZONE: ${LOCAL_SERVER_TZ:-Asia/Tokyo}
       DJANGO_WOL_RELAY_HOST: "172.30.0.1"
       DJANGO_WOL_RELAY_PORT: "9990"

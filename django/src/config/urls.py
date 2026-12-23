@@ -24,4 +24,5 @@ urlpatterns = [
 ]
 urlpatterns += i18n_patterns(
     path('', include('accounts.urls')),
+    path('machines/', include('machines.urls')),
 )

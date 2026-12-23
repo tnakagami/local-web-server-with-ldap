@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'django.forms',
     # Apps
     'accounts',
+    'machines',
 ]
 
 MIDDLEWARE = [
@@ -169,6 +170,16 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # ============================================
 # === Custom settings defined by developer ===
 # ============================================
+AUTH_USER_MODEL = 'accounts.User'
+AUTHENTICATION_BACKENDS = [
+    "django_auth_ldap.backend.LDAPBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'accounts:index'
+LOGOUT_URL = 'accounts:logout'
+LOGOUT_REDIRECT_URL = 'accounts:index'
+
 # Define Wake-on-LAN parameters
 WOL_RELAY_HOST = get_env("DJANGO_WOL_RELAY_HOST", allow_empty=False)
 WOL_RELAY_PORT = get_env("DJANGO_WOL_RELAY_PORT", 9999, dtype=int, allow_empty=False)

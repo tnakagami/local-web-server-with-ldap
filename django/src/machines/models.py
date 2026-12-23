@@ -61,6 +61,9 @@ class Device(BaseModel):
     auto_now=True,
   )
 
+  def has_update_permission(self, user):
+    return user.is_authenticated
+
   def clean(self):
     super().clean()
 
