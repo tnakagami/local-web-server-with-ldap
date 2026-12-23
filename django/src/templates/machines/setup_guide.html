@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block header %}
+<style>
+  .code-block-wrapper {
+    position: relative;
+  }
+  .code-block-wrapper pre {
+    margin-bottom: 0;
+    padding: 1rem;
+    padding-right: 4.5rem;
+    border-radius: 0.375rem;
+    background-color: #212529;
+    color: #f8f9fa;
+    font-size: 0.875rem;
+    overflow-x: auto;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  {% trans "Device Setup Guide" as page_title %}
+  {% include "breadcrumbs.html" with title=page_title %}
+
+  <div class="d-flex flex-column gap-3 mb-4">
+    {# Section 1: Git Initial Setup #}
+    <div class="card shadow-sm">
+      <div class="card-body py-2 px-3">
+        <button
+          type="button"
+          class="btn btn-link text-decoration-none text-body fw-semibold p-0 text-start w-100 d-flex align-items-center gap-2 custom-collapse-toggle-btn"
+          data-bs-toggle="collapse"
+          data-bs-target="#setupCollapse-git"
+          aria-expanded="true"
+          aria-controls="setupCollapse-git"
+        >
+          <i class="fa-solid fa-chevron-down text-muted custom-toggle-icon"></i>
+          <i class="fa-brands fa-git-alt text-danger"></i>
+          <span>{% trans "Git Initial Configuration" %}</span>
+        </button>
+      </div>
+
+      <div class="collapse show border-top" id="setupCollapse-git">
+        <div class="card-body py-3 px-3">
+          <p class="text-muted small mb-2">
+            {% trans "Configure global Git user settings, editor, colors, merge/pull behavior, and log tree alias." %}
+          </p>
+          <div class="code-block-wrapper">
+            <button type="button" class="btn btn-outline-light btn-sm copy-btn" data-copy-target="code-git-config">
+              <i class="fa-regular fa-copy me-1"></i>{% trans "Copy" %}
+            </button>
+            <pre><code id="code-git-config">{% verbatim %}git config --global user.name "your-name"
+git config --global user.email "your-email@address.com"
+git config --global core.editor 'vim -c "set fenc=utf-8"'
+git config --global color.diff auto
+git config --global color.status auto
+git config --global color.branch auto
+git config --global --add merge.ff false
+git config --global --add pull.ff only
+git config --global alias.tree 'log --graph --all --format="%x09%C(cyan bold)%an%Creset%x09%C(yellow)%h%Creset %C(magenta reverse)%d%Creset %s"'
+{% endverbatim %}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# Section 2: Vim Configuration (/etc/vim/vimrc.local) #}
+    <div class="card shadow-sm">
+      <div class="card-body py-2 px-3">
+        <button
+          type="button"
+          class="btn btn-link text-decoration-none text-body fw-semibold p-0 text-start w-100 d-flex align-items-center gap-2 custom-collapse-toggle-btn"
+          data-bs-toggle="collapse"
+          data-bs-target="#setupCollapse-vim"
+          aria-expanded="true"
+          aria-controls="setupCollapse-vim"
+        >
+          <i class="fa-solid fa-chevron-down text-muted custom-toggle-icon"></i>
+          <i class="fa-solid fa-terminal text-success"></i>
+          <span>{% trans "Vim Configuration (/etc/vim/vimrc.local)" %}</span>
+        </button>
+      </div>
+
+      <div class="collapse show border-top" id="setupCollapse-vim">
+        <div class="card-body py-3 px-3">
+          <p class="text-muted small mb-2">
+            {% trans "Save the following configuration as /etc/vim/vimrc.local." %}
+          </p>
+          <div class="code-block-wrapper">
+            <button type="button" class="btn btn-outline-light btn-sm copy-btn" data-copy-target="code-vimrc">
+              <i class="fa-regular fa-copy me-1"></i>{% trans "Copy" %}
+            </button>
+            <pre><code id="code-vimrc">{% verbatim %}" Save as /etc/vim/vimrc.local
+runtime! debian.vim
+
+" === Basic setting === "
+" initialize group "
+augroup myvimauto
+    autocmd!
+augroup END
+
+syntax on
+
+" set char code to UTF-8 "
+set fenc=utf-8
+
+" command characters is shown "
+set showcmd
+
+" remove spaces at the end of lines when the editor saves "
+autocmd myvimauto BufWritePre * %s/\s\+$//e
+
+" color settings "
+highlight StatusLine ctermbg=none ctermfg=grey
+highlight Comment ctermfg=LightGreen
+highlight Constant ctermfg=DarkRed
+highlight Identifier ctermfg=Cyan
+highlight Statement ctermfg=Brown
+highlight SpecialKey ctermbg=none ctermfg=darkgray
+highlight Directory ctermfg=grey
+
+" Set the line to bold when entering input mode and underline when exiting input mode. "
+autocmd myvimauto VimEnter,ColorScheme * highlight CursorLine cterm=underline
+autocmd myvimauto InsertEnter * highlight CursorLine cterm=bold
+autocmd myvimauto InsertLeave * highlight CursorLine cterm=underline
+
+" === Visualization === "
+" show line number "
+set number
+
+" show ruler "
+set ruler
+
+" Highlight the current line "
+set cursorline
+
+" smart indent "
+set smartindent
+
+" auto indent "
+set autoindent
+
+" expand tab "
+set expandtab
+
+" smart tab "
+set smarttab
+
+" When parentheses are entered, the corresponding parentheses are displayed. "
+set showmatch
+
+" Always display the status line. "
+set laststatus=2
+
+" height of command line "
+set cmdheight=1
+
+" Command line completion mode "
+set wildmode=list:longest
+
+" Move by display industry unit at the time of folding. "
+nnoremap j gj
+nnoremap k gk
+nnoremap &lt;Down&gt; gj
+nnoremap &lt;Up&gt; gk
+nnoremap $ g$
+nnoremap ^ g^
+nnoremap &lt;Home&gt; g^
+nnoremap &lt;End&gt; g$
+nnoremap gj j
+nnoremap gk k
+nnoremap g$ $
+nnoremap g^ ^
+
+" Highlight the end of line spaces. "
+autocmd myvimauto VimEnter,WinEnter * match Error /\s\+$/
+
+" show filename "
+set statusline=%&lt;%t\ %m%r%h%w\ [position=%04l,%04v][%p%%]\ [length=%L]\ %{'['.(&amp;fenc!=''?&amp;fenc:&amp;enc).']\ ['.&amp;fileformat.']'}
+
+" === TAB === "
+" Make invisible characters visible. "
+set list listchars=tab:&gt;^
+
+set backspace=indent,eol,start
+
+" tab size "
+set tabstop=2
+
+" tab size at the beginning of a line "
+set shiftwidth=2
+set softtabstop=2
+
+" === Search === "
+" If the search string is in lowercase, the search is case-insensitive. "
+set ignorecase
+
+" If the search character contains uppercase letters, the search is distinguished. "
+set smartcase
+
+" When a string is input, hit the target string sequentially. "
+set incsearch
+
+" When you get to the end of the search, go back to the beginning. "
+set wrapscan
+
+" Highlight search terms "
+set hlsearch
+
+" Use enhanced command line completion. "
+set wildmenu
+
+" Unhighlight by repeatedly pressing ESC. "
+nmap &lt;Esc&gt;&lt;Esc&gt; :nohlsearch&lt;CR&gt;&lt;Esc&gt;{% endverbatim %}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# Section 3: Wake-on-LAN NIC Setup (Linux / ethtool) #}
+    <div class="card shadow-sm">
+      <div class="card-body py-2 px-3">
+        <button
+          type="button"
+          class="btn btn-link text-decoration-none text-body fw-semibold p-0 text-start w-100 d-flex align-items-center gap-2 custom-collapse-toggle-btn"
+          data-bs-toggle="collapse"
+          data-bs-target="#setupCollapse-wol"
+          aria-expanded="false"
+          aria-controls="setupCollapse-wol"
+        >
+          <i class="fa-solid fa-chevron-down text-muted custom-toggle-icon"></i>
+          <i class="fa-solid fa-network-wired text-primary"></i>
+          <span>{% trans "Wake-on-LAN NIC Configuration (Linux)" %}</span>
+        </button>
+      </div>
+
+      <div class="collapse show border-top" id="setupCollapse-wol">
+        <div class="card-body py-3 px-3">
+          <p class="text-muted small mb-2">
+            {% trans "Check network interface name and enable Wake-on-LAN magic packet support." %}
+          </p>
+          <div class="code-block-wrapper">
+            <button type="button" class="btn btn-outline-light btn-sm copy-btn" data-copy-target="code-wol-nic">
+              <i class="fa-regular fa-copy me-1"></i>{% trans "Copy" %}
+            </button>
+            <pre><code id="code-wol-nic">ip -br link
+sudo apt update &amp;&amp; sudo apt install -y ethtool
+sudo ethtool &lt;INTERFACE_NAME&gt; | grep Wake-on
+sudo ethtool -s &lt;INTERFACE_NAME&gt; wol g</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block bodyjs %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const copyButtons = document.querySelectorAll(".copy-btn");
+
+    copyButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const targetId = button.getAttribute("data-copy-target");
+        const codeEl = document.getElementById(targetId);
+        if (!codeEl) return;
+
+        try {
+          await navigator.clipboard.writeText(codeEl.textContent);
+          const originalHtml = button.innerHTML;
+          button.innerHTML = '<i class="fa-solid fa-check me-1"></i>Copied';
+          button.classList.replace("btn-outline-light", "btn-success");
+
+          setTimeout(() => {
+            button.innerHTML = originalHtml;
+            button.classList.replace("btn-success", "btn-outline-light");
+          }, 1500);
+        } catch (err) {
+          console.error("Failed to copy text:", err);
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

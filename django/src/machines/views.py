@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
 from django.views import View
-from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+from django.views.generic import TemplateView, CreateView, DeleteView, ListView, UpdateView
 from utils.views import DjangoBreadcrumbsMixin
 from . import forms, models
 from accounts.views import Index
@@ -76,3 +76,11 @@ class DeviceWakeView(LoginRequired403Mixin, View):
       messages.error(request, gettext_lazy("Failed to wake %(name)s: %(error)s") % {"name": device.name, "error": exc})
 
     return redirect("machines:device_list")
+
+class SetupGuideView(DjangoBreadcrumbsMixin, TemplateView):
+  template_name = 'machines/setup_guide.html'
+  crumbles = DjangoBreadcrumbsMixin.get_target_crumbles(
+    url_name='machines:setup_guide',
+    title=gettext_lazy('Device Setup Guide'),
+    parent_view_class=DeviceListView,
+  )

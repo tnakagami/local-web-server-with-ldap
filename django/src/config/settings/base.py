@@ -150,6 +150,15 @@ USE_I18N = True
 
 USE_TZ = True
 
+LOCALE_PATHS = (
+    str(BASE_DIR / "accounts" / "locale"),
+    str(BASE_DIR / "config" / "locale"),
+    str(BASE_DIR / "machines" / "locale"),
+    str(BASE_DIR / "templates" / "locale"),
+    str(BASE_DIR / "utils" / "locale"),
+    str(BASE_DIR / "utils" / "templates" / "locale"),
+)
+
 DATETIME_INPUT_FORMATS += ['%Y/%m/%d']
 DATE_INPUT_FORMATS += [
     '%Y/%m/%d',

@@ -2,12 +2,11 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.utils.translation import gettext_lazy
-
-from .models import User
+from . import models
 
 class CustomUserChangeForm(UserChangeForm):
     class Meta:
-        model = User
+        model = models.User
         fields = (
             "object_guid",
             "username",
@@ -22,10 +21,10 @@ class CustomUserChangeForm(UserChangeForm):
 
 class CustomUserCreationForm(UserCreationForm):
     class Meta:
-        model = User
+        model = models.User
         fields = ("username", "email", "screen_name")
 
-@admin.register(User)
+@admin.register(models.User)
 class CustomUserAdmin(UserAdmin):
     fieldsets = (
         (None, {"fields": ("username", "email", "screen_name", "password")}),
@@ -73,3 +72,49 @@ class CustomUserAdmin(UserAdmin):
     list_filter = ("is_staff", "is_superuser", "is_active", "groups")
     search_fields = ("username", "email", "screen_name", "object_guid")
     ordering = ("id",)
+
+class LocalizedPortalLinkInline(admin.StackedInline):
+  model = models.LocalizedPortalLink
+  extra = 2  # Show 2 forms by default (e.g., English and Japanese)
+  min_num = 1  # Require at least 1 localized entry
+
+
+@admin.register(models.PortalLink)
+class PortalLinkAdmin(admin.ModelAdmin):
+  list_display = (
+      "__str__",
+      "url_name",
+      "external_url",
+      "priority",
+      "is_active",
+      "updated_at",
+  )
+  list_filter = ("is_active", "open_in_new_tab")
+  search_fields = ("locals__title", "locals__description", "url_name", "external_url")
+  ordering = ("priority", "created_at")
+  readonly_fields = ("created_at", "updated_at")
+  inlines = [LocalizedPortalLinkInline]
+
+  fieldsets = (
+      (
+          None,
+          {
+              "fields": (
+                  "icon_class",
+                  "url_name",
+                  "external_url",
+                  "open_in_new_tab",
+                  "button_icon_class",
+                  "priority",
+                  "is_active",
+              )
+          },
+      ),
+      (
+          gettext_lazy("Timestamps"),
+          {
+              "fields": ("created_at", "updated_at"),
+              "classes": ("collapse",),
+          },
+      ),
+  )

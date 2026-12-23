@@ -29,7 +29,7 @@ class DeviceForm(forms.ModelForm):
       }),
       "description": forms.Textarea(attrs={
         "class": "form-control",
-        "rows": 3,
+        "rows": 10,
         "placeholder": gettext_lazy("Location, role, or notes..."),
       }),
     }

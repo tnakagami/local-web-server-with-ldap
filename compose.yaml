@@ -43,7 +43,6 @@ services:
     container_name: django.web
     restart: always
     env_file:
-      - ./env_files/nginx/.env
       - ./env_files/django/.env
       - ./env_files/postgres/.env
     environment:
