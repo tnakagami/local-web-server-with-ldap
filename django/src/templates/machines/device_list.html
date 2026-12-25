@@ -50,7 +50,7 @@
             </div>
 
             {# Collapsible content area #}
-            <div class="collapse border-top" id="deviceCollapse-{{ device.pk }}">
+            <div class="{% if not device.is_wol_enable %}collapse{% endif %} border-top" id="deviceCollapse-{{ device.pk }}">
               {# Header: Full-width Wake and Edit buttons using row-cols #}
               {% if user.is_authenticated %}
                 <div class="card-header bg-body-tertiary py-2 px-3">

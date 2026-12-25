@@ -17,3 +17,5 @@ Create `.env` file by the following table.
 | `DJANGO_AUTH_LDAP_REQUIRE_GROUPS`    | Groups DN required for login (empty denies all logins) | CN=allowed-group1,OU=AllowedGroups,DC=hogehoge,DC=local,DC=ad;CN=allowed-group2,OU=AllowedGroups,DC=hogehoge,DC=local,DC=ad |
 | `DJANGO_AUTH_LDAP_STAFF_GROUP`       | Group DN mapped to Django `is_staff` permission | CN=ldap-staff-account,OU=Groups,DC=hogehoge,DC=local,DC=ad |
 | `DJANGO_AUTH_LDAP_SUPERUSER_GROUP`   | Group DN mapped to Django `is_superuser` permission | CN=ldap-superuser-account,OU=Groups,DC=hogehoge,DC=local,DC=ad |
+
+Please see [`env.sample`](./env.sample) for details.

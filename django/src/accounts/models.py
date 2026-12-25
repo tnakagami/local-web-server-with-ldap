@@ -158,7 +158,7 @@ class PortalLink(BaseModel):
   button_icon_class = models.CharField(
     gettext_lazy("Button icon"),
     max_length=64,
-    default="fa-arrow-right",
+    default="fa-arrow-up-right-from-square",
     help_text=gettext_lazy("Font Awesome solid icon name for the button (e.g., fa-server)."),
   )
   priority = models.PositiveIntegerField(

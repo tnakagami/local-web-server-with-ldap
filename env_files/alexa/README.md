@@ -12,3 +12,4 @@ Create `./env_files/alexa/.env` and define the variables listed in the table bel
 ### Notes
 * **`TS_AUTHKEY` generation**: When creating an auth key in the Tailscale admin console, disable **Ephemeral** (and optionally enable **Reusable**) so the node state persists across container restarts.
 * **Host allowance**: Ensure the value of `TAILSCALE_FUNNEL_HOST` is also included in Django's `ALLOWED_HOSTS` (and `CSRF_TRUSTED_ORIGINS` if required).
+* Please see [`env.sample`](./env.sample) for details.
