@@ -1,9 +1,13 @@
+import json
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect
+from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from django.views import View
 from django.views.generic import TemplateView, CreateView, DeleteView, ListView, UpdateView
 from utils.views import DjangoBreadcrumbsMixin
@@ -84,3 +88,9 @@ class SetupGuideView(DjangoBreadcrumbsMixin, TemplateView):
     title=gettext_lazy('Device Setup Guide'),
     parent_view_class=DeviceListView,
   )
+
+@csrf_exempt
+@require_POST
+def alexa_wake_api(request):
+  status_code, payload = models.AlexaCommandRoute.handle_raw_body(request.body)
+  return JsonResponse(payload, status=status_code)

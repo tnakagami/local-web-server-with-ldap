@@ -189,6 +189,10 @@ LOGIN_REDIRECT_URL = 'accounts:index'
 LOGOUT_URL = 'accounts:logout'
 LOGOUT_REDIRECT_URL = 'accounts:index'
 
+# Define Alexa api token
+ALEXA_WOL_SKILL_ID = get_env("ALEXA_WOL_SKILL_ID", "")
+TAILSCALE_FUNNEL_HOST = get_env("TAILSCALE_FUNNEL_HOST", "")
+
 # Define Wake-on-LAN parameters
 WOL_RELAY_HOST = get_env("DJANGO_WOL_RELAY_HOST", allow_empty=False)
 WOL_RELAY_PORT = get_env("DJANGO_WOL_RELAY_PORT", 9999, dtype=int, allow_empty=False)

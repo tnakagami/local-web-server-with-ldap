@@ -90,33 +90,48 @@
                   <span class="font-monospace">{{ device.ip_address|default:"-" }}</span>
                 </div>
 
+                {% if user.is_authenticated and device.is_wol_enable %}
+                <div class="mb-2 d-flex align-items-center flex-wrap gap-2">
+                  <span class="text-muted small">{% trans "UUID" %}:</span>
+                  <code class="small user-select-all">{{ device.pk }}</code>
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm py-0 px-2 copy-uuid-btn"
+                    data-uuid="{{ device.pk }}"
+                    title="{% trans 'Copy UUID' %}"
+                  >
+                    <i class="fa-regular fa-copy me-1"></i><span>{% trans "Copy" %}</span>
+                  </button>
+                </div>
+                {% endif %}
+
                 {% if device.description %}
-                  <hr class="my-2">
-                  <div class="text-muted small">
-                    {{ device.description|linebreaksbr }}
-                  </div>
+                <hr class="my-2">
+                <div class="text-muted small">
+                  {{ device.description|linebreaksbr }}
+                </div>
                 {% endif %}
               </div>
 
               {# Footer: Last woken timestamp and full-width Delete button #}
               {% if user.is_authenticated %}
-                <div class="card-footer bg-transparent py-2 px-3">
-                  <div class="text-muted small mb-2">
-                    <i class="fa-regular fa-clock me-1"></i>{% trans "Last Woken At" %}:
-                    {{ device.last_woken_at|date:"Y-m-d H:i:s"|default:"-" }}
-                  </div>
-                  <button
-                    type="button"
-                    class="btn btn-outline-danger btn-sm w-100 custom-boxshadow"
-                    data-bs-toggle="modal"
-                    data-bs-target="#deleteDeviceModal"
-                    data-delete-url="{% url 'machines:device_delete' device.pk %}"
-                    data-device-name="{{ device.name }}"
-                    data-device-mac="{{ device.mac_address }}"
-                  >
-                    <i class="fa-solid fa-trash-can me-1"></i>{% trans "Delete" %}
-                  </button>
+              <div class="card-footer bg-transparent py-2 px-3">
+                <div class="text-muted small mb-2">
+                  <i class="fa-regular fa-clock me-1"></i>{% trans "Last Woken At" %}:
+                  {{ device.last_woken_at|date:"Y-m-d H:i:s"|default:"-" }}
                 </div>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm w-100 custom-boxshadow"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteDeviceModal"
+                  data-delete-url="{% url 'machines:device_delete' device.pk %}"
+                  data-device-name="{{ device.name }}"
+                  data-device-mac="{{ device.mac_address }}"
+                >
+                  <i class="fa-solid fa-trash-can me-1"></i>{% trans "Delete" %}
+                </button>
+              </div>
               {% endif %}
             </div>
           </div>
@@ -136,49 +151,74 @@
 
   {# Delete confirmation modal #}
   {% if user.is_authenticated %}
-    <div class="modal fade" id="deleteDeviceModal" tabindex="-1" aria-labelledby="deleteDeviceModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <form method="post" id="deleteDeviceForm" action="">
-            {% csrf_token %}
-            <div class="modal-header bg-danger text-white">
-              <h5 class="modal-title" id="deleteDeviceModalLabel">
-                <i class="fa-solid fa-triangle-exclamation me-2"></i>{% trans "Delete Device" %}
-              </h5>
-              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-              <p class="mb-0">
-                {% trans "Are you sure you want to delete" %}
-                <strong id="deleteDeviceName"></strong> (<code id="deleteDeviceMac"></code>)?
-              </p>
-            </div>
-            <div class="modal-footer">
-              <div class="row row-cols-2 g-2 w-100 m-0">
-                <div class="col">
-                  <button type="button" class="btn btn-outline-secondary w-100 custom-boxshadow" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-                </div>
-                <div class="col">
-                  <button type="submit" class="btn btn-danger w-100 custom-boxshadow">
-                    <i class="fa-solid fa-trash-can me-1"></i>{% trans "Confirm Delete" %}
-                  </button>
-                </div>
+  <div class="modal fade" id="deleteDeviceModal" tabindex="-1" aria-labelledby="deleteDeviceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" id="deleteDeviceForm" action="">
+          {% csrf_token %}
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title" id="deleteDeviceModalLabel">
+              <i class="fa-solid fa-triangle-exclamation me-2"></i>{% trans "Delete Device" %}
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-0">
+              {% trans "Are you sure you want to delete" %}
+              <strong id="deleteDeviceName"></strong> (<code id="deleteDeviceMac"></code>)?
+            </p>
+          </div>
+          <div class="modal-footer">
+            <div class="row row-cols-2 g-2 w-100 m-0">
+              <div class="col">
+                <button type="button" class="btn btn-outline-secondary w-100 custom-boxshadow" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+              </div>
+              <div class="col">
+                <button type="submit" class="btn btn-danger w-100 custom-boxshadow">
+                  <i class="fa-solid fa-trash-can me-1"></i>{% trans "Confirm Delete" %}
+                </button>
               </div>
             </div>
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
     </div>
+  </div>
   {% endif %}
 {% endblock %}
 
 {% block bodyjs %}
-  {% if user.is_authenticated %}
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const deleteModal = document.getElementById("deleteDeviceModal");
-        if (!deleteModal) return;
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".copy-uuid-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uuid = btn.getAttribute("data-uuid");
+          if (!uuid) return;
 
+          try {
+            await navigator.clipboard.writeText(uuid);
+            const icon = btn.querySelector("i");
+            const label = btn.querySelector("span");
+            const origLabel = label.textContent;
+
+            btn.classList.replace("btn-outline-secondary", "btn-outline-success");
+            icon.className = "fa-solid fa-check me-1";
+            label.textContent = "{% trans 'Copied!' %}";
+
+            setTimeout(() => {
+              btn.classList.replace("btn-outline-success", "btn-outline-secondary");
+              icon.className = "fa-regular fa-copy me-1";
+              label.textContent = origLabel;
+            }, 1500);
+          } catch (err) {
+            console.error("Failed to copy UUID:", err);
+          }
+        });
+      });
+
+      {% if user.is_authenticated %}
+      const deleteModal = document.getElementById("deleteDeviceModal");
+      if (deleteModal) {
         deleteModal.addEventListener("show.bs.modal", (event) => {
           const triggerButton = event.relatedTarget;
           if (!triggerButton) return;
@@ -191,7 +231,8 @@
           deleteModal.querySelector("#deleteDeviceName").textContent = deviceName;
           deleteModal.querySelector("#deleteDeviceMac").textContent = deviceMac;
         });
-      });
-    </script>
-  {% endif %}
+      }
+      {% endif %}
+    });
+  </script>
 {% endblock %}
