@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
-from django.urls import path, include, re_path
+from django.urls import path, include
 from machines import views
 
 urlpatterns = [
